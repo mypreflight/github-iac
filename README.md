@@ -172,7 +172,7 @@ and, if it needs team access, give a team access in `teams.yaml` (`my-new-servic
 (`infra/rulesets.tf`): the branch can't be deleted or force-pushed, changes arrive through pull requests
 with every conversation resolved and only the merge methods the repository allows, and the checks in
 `required_checks` must pass on a branch that is up to date. `required_checks` defaults to
-`[files, code]` and names GitHub Actions jobs, so set it per repository to the jobs its pull requests
+`[files, code, version]` and names GitHub Actions jobs, so set it per repository to the jobs its pull requests
 report (a matrix job reports one check per entry, such as `code (seatmap)`). `branch_protection: false`
 leaves a repository without one.
 
