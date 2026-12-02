@@ -21,7 +21,7 @@ defaults:
   squash_merge_commit_message: BLANK
   web_commit_signoff_required: true
   branch_protection: true
-  required_checks: [files, code]
+  required_checks: [files, code, version]
 repositories:
   ".github":
     has_wiki: true
@@ -37,15 +37,11 @@ repositories:
     homepage_url: "https://adsb.mypreflight.io"
   aerolopa-provider:
     description: "AeroLOPA seat map fetcher for MyPreflight platform."
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    squash_merge_commit_message: COMMIT_MESSAGES
   api:
     description: "The backend service of MyPreflight platform, serves the REST API and the live flight event stream that the web app, and the transponder companion run on."
     homepage_url: "https://api.mypreflight.io"
     has_wiki: true
     allow_auto_merge: false
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    squash_merge_commit_message: COMMIT_MESSAGES
   app:
     description: "Web app of MyPreflight platform, the electronic flight board: dispatch, briefing, check-in and live tracking, in the browser."
     homepage_url: "https://app.mypreflight.io"
@@ -74,8 +70,6 @@ repositories:
     description: "Oceanic tracks fetcher for MyPreflight platform."
     allow_auto_merge: false
     allow_update_branch: false
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    squash_merge_commit_message: COMMIT_MESSAGES
   osm-provider:
     description: "OSM airport data processor for MyPreflight platform."
     homepage_url: "https://mypreflight.io"
@@ -87,10 +81,8 @@ repositories:
     has_issues: false
   transponder-app:
     description: "Desktop companion feeding simulator positions to MyPreflight and publishing Discord rich presence"
-    required_checks: [files, code, executable]
+    required_checks: [files, code, executable, version]
     homepage_url: "https://mypreflight.io"
     has_wiki: true
     allow_auto_merge: false
     allow_update_branch: false
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    squash_merge_commit_message: COMMIT_MESSAGES
