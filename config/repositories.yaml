@@ -50,6 +50,11 @@ repositories:
     description: "Web app of MyPreflight platform, the electronic flight board: dispatch, briefing, check-in and live tracking, in the browser."
     homepage_url: "https://app.mypreflight.io"
     allow_auto_merge: false
+  bump-version-action:
+    description: "GitHub Action that sets the version of a MyPreflight pull request from its Conventional Commits title."
+    license_template: unlicense
+    has_projects: false
+    required_checks: [patch, title, update-branch]
   github-iac:
     description: "OpenTofu configuration of the MyPreflight GitHub organization"
     required_checks: [plan]
