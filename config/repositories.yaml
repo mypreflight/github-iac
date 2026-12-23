@@ -48,7 +48,10 @@ repositories:
     allow_auto_merge: false
   aws-iac:
     description: "OpenTofu configuration of what every MyPreflight repository shares in the AWS account"
-    required_checks: [validate]
+    # On GitHub Free a private repository can have neither rulesets nor auto-merge.
+    visibility: private
+    branch_protection: false
+    allow_auto_merge: false
     has_issues: false
     has_projects: false
     squash_merge_commit_message: PR_BODY
