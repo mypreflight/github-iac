@@ -46,6 +46,18 @@ repositories:
     description: "Web app of MyPreflight platform, the electronic flight board: dispatch, briefing, check-in and live tracking, in the browser."
     homepage_url: "https://app.mypreflight.io"
     allow_auto_merge: false
+  aws-iac:
+    description: "OpenTofu configuration of what every MyPreflight repository shares in the AWS account"
+    required_checks: [validate]
+    has_issues: false
+    has_projects: false
+    squash_merge_commit_message: PR_BODY
+    vulnerability_alerts: true
+    dependabot_security_updates: true
+    actions:
+      default_token_permissions: read
+      sha_pinning_required: true
+      allowed: ["mypreflight/*", "opentofu/setup-opentofu@*"]
   bump-version-action:
     description: "GitHub Action that sets the version of a MyPreflight pull request from its Conventional Commits title."
     license_template: unlicense
