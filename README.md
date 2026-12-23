@@ -52,7 +52,7 @@ therefore public.
 ### 2. State bucket
 State lives at `github-iac/terraform.tfstate` in `mypreflight-infra`, the versioned AWS S3 bucket that holds
 every MyPreflight stack's state; `infra/backend.hcl` points the S3 backend at it. The bucket and the two
-roles below belong to the `infra/bootstrap` stack in [mypreflight/api](https://github.com/mypreflight/api),
+roles below belong to the shared AWS stack in [mypreflight/aws-iac](https://github.com/mypreflight/aws-iac),
 and each role reaches this one state and nothing else in the account:
 
 | Role | Used by | Can |
@@ -88,7 +88,7 @@ with these permissions, and install it on **all repositories**:
 | `GH_APP_CLIENT_ID` | variable | the App's Client ID (`Iv23…`, on the App's settings page) |
 | `GH_APP_PRIVATE_KEY` | secret | the App's private key (.pem contents) |
 | `TOFU_STATE_PASSPHRASE` | secret | the state encryption passphrase |
-| `STATE_READ_ROLE_ARN` / `STATE_WRITE_ROLE_ARN` | variable | the two role ARNs, from the bootstrap stack's `github_iac_role_arns` output |
+| `STATE_READ_ROLE_ARN` / `STATE_WRITE_ROLE_ARN` | variable | the two role ARNs, from the `github_iac_role_arns` output of mypreflight/aws-iac |
 | `AWS_REGION` | variable | `eu-central-1` |
 
 Every change reaches `main` through a pull request with a passing plan (repository ruleset). No
@@ -109,9 +109,9 @@ tofu init -backend-config=backend.hcl
 tofu plan -lock=false
 ```
 
-The committed `config/*.yaml` and `infra/imports.tf` were already generated this way, and
-`github-iac` was added by hand. Running `bootstrap.js` again overwrites the YAML, so re-add the
-`github-iac` entry (and its import block) if you do.
+The committed `config/*.yaml` was already generated this way, and `github-iac` was added by hand.
+Running `bootstrap.js` again overwrites the YAML, so re-add the `github-iac` entry (and its import
+block) if you do.
 
 The plan should show only **imports** and, at most, small in-place updates. Read it carefully:
 nothing should be destroyed or replaced, and no member should change role. If something looks

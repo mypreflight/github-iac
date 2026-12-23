@@ -32,7 +32,9 @@ resource "github_repository" "this" {
   merge_commit_message        = try(each.value.merge_commit_message, "PR_TITLE")
   squash_merge_commit_title   = try(each.value.squash_merge_commit_title, "COMMIT_OR_PR_TITLE")
   squash_merge_commit_message = try(each.value.squash_merge_commit_message, "COMMIT_MESSAGES")
-  web_commit_signoff_required = try(each.value.web_commit_signoff_required, false)
+  # While the organization enforces sign-off, GitHub answers 422 to any request that names the
+  # setting, `true` included, and the provider names it whenever it creates a repository.
+  web_commit_signoff_required = try(local.org_settings.web_commit_signoff_required, false) ? null : try(each.value.web_commit_signoff_required, false)
 
   # Only used when OpenTofu CREATES a repository (ignored for existing ones).
   auto_init          = try(each.value.auto_init, true)
