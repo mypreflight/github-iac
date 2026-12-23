@@ -66,6 +66,10 @@ repositories:
   landing:
     description: "Landing page of MyPreflight project"
     homepage_url: "https://mypreflight.io"
+  maps-app:
+    description: "MyPreflight Maps, the public site that draws every airport's ground on MyPreflight Map, in the browser."
+    homepage_url: "https://maps.mypreflight.io"
+    allow_auto_merge: false
   oceanic-tracks-provider:
     description: "Oceanic tracks fetcher for MyPreflight platform."
     allow_auto_merge: false
