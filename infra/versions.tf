@@ -8,10 +8,9 @@ terraform {
     }
   }
 
-  # Any S3-compatible bucket works (AWS S3, Cloudflare R2, Hetzner, Scaleway...).
   # Bucket and region come from backend.hcl; credentials from the AWS_* environment variables.
   backend "s3" {
-    key          = "github-org/terraform.tfstate"
+    key          = "github-iac/terraform.tfstate"
     use_lockfile = true
   }
 

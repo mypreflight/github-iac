@@ -50,20 +50,26 @@ changes out of `main`. Everything in `config/` (the billing email included) and 
 therefore public.
 
 ### 2. State bucket
-State lives in the DigitalOcean Spaces bucket `mypreflight-github-iac-tofu-state` (`fra1`, versioning
-on), next to the other MyPreflight buckets; `infra/backend.hcl` points the S3 backend at it. The
-Spaces key `github-iac` can read and write only this bucket.
+State lives at `github-iac/terraform.tfstate` in `mypreflight-infra`, the versioned AWS S3 bucket that holds
+every MyPreflight stack's state; `infra/backend.hcl` points the S3 backend at it. The bucket and the two
+roles below belong to the `infra/bootstrap` stack in [mypreflight/api](https://github.com/mypreflight/api),
+and each role reaches this one state and nothing else in the account:
 
-Spaces ignores conditional writes, so the lock file (`use_lockfile`) does not actually stop two runs
-at once, and a run that overlaps another fails when it releases the lock. Only `apply` writes state, so
-only the apply workflow takes the lock, and it never runs twice in parallel (`concurrency`). The plan
-and drift workflows run `tofu plan -lock=false`; do the same locally, and don't apply locally while
-the apply workflow runs.
+| Role | Used by | Can |
+|---|---|---|
+| `github-iac-state-read` | `plan` and `drift` | read the state |
+| `github-iac-state-write` | `apply`, through the `github-org` environment | read and write the state, and lock it |
+
+The workflows hold no AWS key: `.github/actions/state-credentials` exchanges the job's GitHub OIDC token
+for credentials that last an hour. It calls the AWS CLI instead of AWS's own action, which this repository's
+action allow-list doesn't include.
+
+Only `apply` takes the lock (`use_lockfile`). `plan` and `drift` can't write a lock, so they run
+`tofu plan -lock=false`; do the same locally.
 
 State is encrypted client-side with a passphrase before upload. **Losing the passphrase means losing
-the state.** The passphrase and the Spaces key are in the macOS login keychain (account
-`mypreflight-github-iac`, items `state-passphrase`, `state-access-key-id`, `state-secret-access-key`)
-and in the repository secrets below; keep a copy of the passphrase in your password manager.
+the state.** It is in the macOS login keychain (account `mypreflight-github-iac`, item `state-passphrase`)
+and in the repository secret below; keep a copy in your password manager.
 
 ### 3. GitHub App for CI
 Create a GitHub App owned by the org (Settings → Developer settings → GitHub Apps), no webhook,
@@ -82,7 +88,8 @@ with these permissions, and install it on **all repositories**:
 | `GH_APP_CLIENT_ID` | variable | the App's Client ID (`Iv23…`, on the App's settings page) |
 | `GH_APP_PRIVATE_KEY` | secret | the App's private key (.pem contents) |
 | `TOFU_STATE_PASSPHRASE` | secret | the state encryption passphrase |
-| `STATE_ACCESS_KEY_ID` / `STATE_SECRET_ACCESS_KEY` | secret | bucket credentials |
+| `STATE_READ_ROLE_ARN` / `STATE_WRITE_ROLE_ARN` | variable | the two role ARNs, from the bootstrap stack's `github_iac_role_arns` output |
+| `AWS_REGION` | variable | `eu-central-1` |
 
 Every change reaches `main` through a pull request with a passing plan (repository ruleset). No
 approving review is required, because the organization has a single member. Required reviewers on
@@ -97,8 +104,7 @@ node scripts/bootstrap.js             # writes config/*.yaml and infra/imports.t
 cd infra
 export GITHUB_TOKEN="$(gh auth token)"
 export TF_VAR_state_passphrase="$(security find-generic-password -a mypreflight-github-iac -s state-passphrase -w)"
-export AWS_ACCESS_KEY_ID="$(security find-generic-password -a mypreflight-github-iac -s state-access-key-id -w)"
-export AWS_SECRET_ACCESS_KEY="$(security find-generic-password -a mypreflight-github-iac -s state-secret-access-key -w)"
+eval "$(aws configure export-credentials --profile mypreflight --format env)"
 tofu init -backend-config=backend.hcl
 tofu plan -lock=false
 ```
@@ -109,13 +115,12 @@ The committed `config/*.yaml` and `infra/imports.tf` were already generated this
 
 The plan should show only **imports** and, at most, small in-place updates. Read it carefully:
 nothing should be destroyed or replaced, and no member should change role. If something looks
-wrong, fix the YAML (it is the source of truth) and plan again. Then:
+wrong, fix the YAML (it is the source of truth) and plan again.
 
-```bash
-tofu apply
-git rm imports.tf      # imports are one-time; keep them out of future plans
-git add -A && git commit -m "Adopt mypreflight into OpenTofu" && git push
-```
+Then commit `infra/imports.tf` in a pull request: its plan shows the imports, and merging it applies them.
+`bootstrap.js` writes no import blocks for rulesets, vulnerability alerts, Dependabot updates or Actions
+permissions, so add those by hand (`git log -- infra/imports.tf` has examples). Imports are one-time: delete
+the file in the next pull request.
 
 From now on, change things via pull requests.
 
