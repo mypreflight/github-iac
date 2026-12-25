@@ -24,8 +24,8 @@ teams:
       osm-provider: admin
       postcard-generator: admin
       product: admin
-  backs:
-    name: backs
+  developers:
+    name: developers
     description: "Developers who review the code"
     privacy: closed
     maintainers:
