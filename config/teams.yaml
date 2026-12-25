@@ -15,15 +15,18 @@ teams:
       .github: admin
       adsb-receiver-api: admin
       aerolopa-provider: admin
+      api: admin
       app: admin
       aws-iac: admin
       bump-version-action: admin
+      github-iac: admin
       landing: admin
       maps-app: admin
       oceanic-tracks-provider: admin
       osm-provider: admin
       postcard-generator: admin
       product: admin
+      transponder-app: admin
   developers:
     name: developers
     description: "Developers who review the code"
@@ -34,6 +37,7 @@ teams:
     repositories:
       adsb-receiver-api: push
       aerolopa-provider: push
+      api: push
       app: push
       landing: push
       maps-app: push
@@ -41,3 +45,4 @@ teams:
       osm-provider: push
       postcard-generator: push
       product: push
+      transponder-app: push
