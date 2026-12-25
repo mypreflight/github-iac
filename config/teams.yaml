@@ -1,5 +1,43 @@
 # Teams, keyed by slug. Up to three levels of nesting (use `parent: <slug>`).
 # maintainers/members: member IDs from config/members.yaml, one per line; authoritative per team.
 # repositories: <repo>: pull | triage | push | maintain | admin | <custom role>
+# A team can only be a code owner in a repository it has at least push access to.
 
-teams: {}
+teams:
+  admins:
+    name: admins
+    description: "People who review CI, infrastructure and project configuration"
+    privacy: closed
+    maintainers:
+      - 'user_oskar_barcz'
+    members: []
+    repositories:
+      .github: admin
+      adsb-receiver-api: admin
+      aerolopa-provider: admin
+      app: admin
+      aws-iac: admin
+      bump-version-action: admin
+      landing: admin
+      maps-app: admin
+      oceanic-tracks-provider: admin
+      osm-provider: admin
+      postcard-generator: admin
+      product: admin
+  backs:
+    name: backs
+    description: "Developers who review the code"
+    privacy: closed
+    maintainers:
+      - 'user_oskar_barcz'
+    members: []
+    repositories:
+      adsb-receiver-api: push
+      aerolopa-provider: push
+      app: push
+      landing: push
+      maps-app: push
+      oceanic-tracks-provider: push
+      osm-provider: push
+      postcard-generator: push
+      product: push
